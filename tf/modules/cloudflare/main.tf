@@ -183,8 +183,8 @@ resource "cloudflare_zero_trust_access_policy" "non_interactive" {
 
   include = [{
     any_valid_service_token = {}
-  },{
-    certificate             = {}
+    }, {
+    certificate = {}
   }]
 }
 
@@ -265,8 +265,8 @@ resource "cloudflare_managed_transforms" "add_client_certificate" {
 }
 
 resource "cloudflare_certificate_authorities_hostname_associations" "hostname_associations" {
-  zone_id = data.cloudflare_zones.main.result[0].id
-  hostnames = [ "*.${var.domain}" ]
+  zone_id   = data.cloudflare_zones.main.result[0].id
+  hostnames = ["*.${var.domain}"]
 }
 
 data "cloudflare_api_token_permission_groups_list" "all" {

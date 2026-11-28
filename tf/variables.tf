@@ -98,7 +98,7 @@ variable "image" {
   description = "Talos install image"
   type        = string
   # The empty schematic (machine without customizations)
-  default     = "factory.talos.dev/metal-installer/376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba:v1.14.6"
+  default = "factory.talos.dev/metal-installer/376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba:v1.14.6"
 }
 
 variable "kubernetes_version" {
