@@ -34,5 +34,4 @@ module "talos" {
   disk                          = var.disk
   disk_encryption               = var.disk_encryption
   image                         = var.image
-  kubernetes_version            = var.kubernetes_version
 }
