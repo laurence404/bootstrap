@@ -1,0 +1,13 @@
+# Replace the host's default DNS search domain (derived from the node's FQDN or
+# from DHCP), to workaround broken DNS servers. Add a dummy domain, as empty
+# list won't disable default behavior.
+#
+# musl libc (e.g. Alpine-based images) stops walking the search list as soon as
+# a search domain returns anything other than NXDOMAIN, rather than trying the
+# remaining domains like glibc does.
+apiVersion: v1alpha1
+kind: ResolverConfig
+searchDomains:
+  domains:
+    - cluster.local
+  disableDefault: true
