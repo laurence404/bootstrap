@@ -15,7 +15,7 @@ and
 
 ## What do I need?
 
-* Hardware supported by [Talos](https://www.talos.dev) (e.g. Raspberry Pi 4 or a [x86 mini PC](https://www.servethehome.com/tag/tinyminimicro/) - _absolute_ minimum 4GB RAM) running 24x7, or a VM. Instructions are for a single node, but more can be added
+* Hardware supported by [Talos](https://www.talos.dev) (e.g. Raspberry Pi 4 or a [x86 mini PC](https://www.servethehome.com/tag/tinyminimicro/) - _absolute_ minimum 4GB RAM) running 24x7, or a VM (Terraform can create a libvirt one for you). Instructions are for a single node, but more can be added
 * Wired Ethernet
 * A domain name (<$5 per year)
 * Free GitHub and Cloudflare account

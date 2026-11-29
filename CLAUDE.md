@@ -19,7 +19,7 @@ tofu apply --auto-approve
 tofu output -raw talosconfig > talosconfig
 ```
 
-There are no tests. Check a change with `fmt`, `validate` and `plan`.
+There are no unit tests. Check a change with `fmt`, `validate` and `plan`.
 
 `terraform.tfvars`, `*.tfstate` and `talosconfig` are gitignored, but they exist locally and hold live credentials and the real cluster's state. `apply` reconfigures the user's running node.
 
@@ -27,7 +27,9 @@ To see what a change would do without touching the real directory's state, copy 
 
 ## Architecture
 
-`tf/main.tf` wires three modules together, and outputs flow cloudflare → github → talos:
+`tf/main.tf` wires the modules together, and outputs flow (libvirt →) cloudflare → github → talos. The node's address is `local.local_ip`: either `var.local_ip`, or the address of the VM the optional libvirt module creates. Exactly one of `local_ip` and `libvirt_vm` must be set.
+
+- **`modules/libvirt`** (only when `libvirt_vm` is set, `count = 1`): uses the `dmacvicar/libvirt` 0.9 provider, whose schema follows libvirt's domain XML. It streams the Talos ISO matching `var.image` from factory.talos.dev into a pool volume, creates a blank qcow2 disk (Talos installs to `/dev/vda`), and boots a q35 domain. SecureBoot images add UEFI in setup mode, SMM and an emulated TPM. The IP comes from the DHCP lease (`wait_for_ip` plus `libvirt_domain_interface_addresses`, keyed by the domain's `uuid`, not its `id`), so the network must be libvirt-managed.
 
 - **`modules/cloudflare`**: looks up the zone and Zero Trust org, then creates a cloudflared tunnel, DNS (`local.<domain>` / `*.local.<domain>` A records to the node's private IP for LAN access), a GitHub identity provider, Access applications and policies, and a Worker (`github-webhook.js`). The Worker verifies GitHub's HMAC webhook signature before forwarding to the ArgoCD webhook endpoints behind Access. It also creates a scoped API token for cert-manager (DNS-01).
 - **`modules/github`**: creates the private gitops repo from the template, ArgoCD webhooks (using the Cloudflare module's shared secret), an SSH deploy key, and optional Dependabot Docker Hub secrets.

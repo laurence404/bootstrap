@@ -26,8 +26,14 @@ variable "apex_redirect_url" {
 }
 
 variable "local_ip" {
-  description = "Local IP of server"
+  description = "Local IP of server. Leave unset when libvirt_vm is set"
   type        = string
+  default     = null
+
+  validation {
+    condition     = (var.local_ip == null) != (var.libvirt_vm == null)
+    error_message = "Set exactly one of local_ip (an existing node) or libvirt_vm (create the node as a VM)."
+  }
 }
 
 variable "github_oauth_client_id" {
@@ -84,14 +90,25 @@ variable "cluster_name" {
 }
 
 variable "disk" {
-  description = "Device to install talos onto"
+  description = "Device to install talos onto. Ignored when libvirt_vm is set (the VM's disk is /dev/vda)"
   type        = string
+  default     = null
+
+  validation {
+    condition     = var.disk != null || var.libvirt_vm != null
+    error_message = "disk is required unless libvirt_vm is set."
+  }
 }
 
 variable "disk_encryption" {
   description = "If true, encrypt disks with TPM sealed key"
   type        = bool
   default     = false
+
+  validation {
+    condition     = !var.disk_encryption || strcontains(var.image, "secureboot")
+    error_message = "disk_encryption = true needs a SecureBoot installer image (TPM unlock is only supported with SecureBoot)."
+  }
 }
 
 variable "image" {
@@ -99,4 +116,18 @@ variable "image" {
   type        = string
   # The empty schematic (machine without customizations)
   default = "factory.talos.dev/metal-installer/376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba:v1.14.6"
+}
+
+variable "libvirt_vm" {
+  description = "If set, create the Talos node as a libvirt VM and use the address it gets from libvirt's DHCP instead of local_ip"
+  type = object({
+    name       = optional(string, "homecloudlab")
+    uri        = optional(string, "qemu:///system")
+    pool       = optional(string, "default")
+    network    = optional(string, "default")
+    vcpus      = optional(number, 4)
+    memory_mib = optional(number, 8192)
+    disk_gb    = optional(number, 40)
+  })
+  default = null
 }
