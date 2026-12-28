@@ -25,6 +25,7 @@ provider "random" {
 
 provider "github" {
   token = var.github_token
+  owner = var.github_owner
 }
 
 # Only used when libvirt_vm is set; with no libvirt resources the provider is never configured.

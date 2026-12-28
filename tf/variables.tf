@@ -131,3 +131,9 @@ variable "libvirt_vm" {
   })
   default = null
 }
+
+variable "github_owner" {
+  description = "GitHub organization (or user) to create repos in. Defaults to the token's own account."
+  type        = string
+  default     = null
+}
