@@ -55,7 +55,7 @@ curl -s https://raw.githubusercontent.com/siderolabs/terraform-provider-talos/v<
 - Talos: `curl -s https://api.github.com/repos/siderolabs/talos/releases/tags/<TAG>` → `.body`. For a minor bump also read the `vX.Y.0` notes (they carry the upgrade/breaking-change notes).
 - Provider (if bumping): its `CHANGELOG.md` at the new tag.
 
-Look specifically for anything affecting the patches in `tf/modules/talos/files/` and `templates/` (VolumeConfig, KubeInlineManifestConfig, ResolverConfig, Cilium/flannel/kube-proxy, disk encryption, install config, removed/renamed fields), and for changes to the provider's default Kubernetes version (the repo has no `kubernetes_version` variable, so it follows the provider default). Fix the patches if needed and call out anything you couldn't resolve.
+Look specifically for anything affecting the patches in `tf/modules/talos/files/` and `templates/` (VolumeConfig, KubeInlineManifestConfig, Cilium/flannel/kube-proxy, disk encryption, install config, removed/renamed fields), and for changes to the provider's default Kubernetes version (the repo has no `kubernetes_version` variable, so it follows the provider default). Fix the patches if needed and call out anything you couldn't resolve.
 
 ## 3. Verify artifacts exist before editing
 

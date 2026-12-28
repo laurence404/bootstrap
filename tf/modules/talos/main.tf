@@ -67,7 +67,6 @@ resource "talos_machine_configuration_apply" "controlplane" {
         luks_passphrase = random_password.luks_passphrase.result
       }),
       file("${path.module}/files/uservolumeconfig.yaml"),
-      file("${path.module}/files/dns.yaml"),
     ],
     var.disk_encryption ? [file("${path.module}/files/systemdiskencryption.yaml")] : [],
   )

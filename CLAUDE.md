@@ -37,6 +37,6 @@ To see what a change would do without touching the real directory's state, copy 
   - `files/*.yaml` are static patches. `cilium.yaml` disables flannel and kube-proxy and installs Cilium through a Job. `argocd.yaml` is a Job that `helm install`s ArgoCD, then `kubectl apply`s a ConfigMap.
   - `templates/*.yaml.tmpl` are rendered with `templatefile`. `secrets.yaml.tmpl` injects the deploy key and Cloudflare tokens as Secrets. `argocd.yaml.tmpl` supplies the ConfigMap: ApplicationSets that create one app per top-level directory of the gitops repo (Helm via `*/Chart.yaml`, or Kustomize). It also passes `domain`/`aud`/`teamName` as Helm values and labels namespaces with `default_pss_profile`.
   - Disk encryption (`disk_encryption`) switches the EPHEMERAL VolumeConfig to LUKS with a random passphrase and adds `systemdiskencryption.yaml` (TPM).
-  - Talos patches are multi-document YAML (`VolumeConfig`, `KubeInlineManifestConfig`, `ResolverConfig`, etc.). Define each named document once; for example, the EPHEMERAL `VolumeConfig` lives only in `volumeconfig.yaml.tmpl`.
+  - Talos patches are multi-document YAML (`VolumeConfig`, `KubeInlineManifestConfig`, etc.). Define each named document once; for example, the EPHEMERAL `VolumeConfig` lives only in `volumeconfig.yaml.tmpl`.
 
 The Kubernetes version follows the Talos provider's default; there is no `kubernetes_version` variable. Talos and Kubernetes upgrades on a running node are done with `talosctl`, not Terraform (see UPGRADE.md).
