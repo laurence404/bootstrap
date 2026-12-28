@@ -1,7 +1,7 @@
 # Garbage-collect container images that haven't been used for 7 days.
 # The default only collects once the disk reaches 85%, but on this node
 # images share /var with etcd and the local-path PVCs
-machine:
-  kubelet:
-    extraConfig:
-      imageMaximumGCAge: 168h
+apiVersion: v1alpha1
+kind: KubeletConfig
+config:
+  imageMaximumGCAge: 168h
