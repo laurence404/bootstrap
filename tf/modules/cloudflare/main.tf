@@ -136,12 +136,14 @@ resource "cloudflare_zero_trust_access_application" "kubernetes_apps" {
   }]
 }
 
-# More specific rule to disable authentication for argocd webhook
-resource "cloudflare_zero_trust_access_application" "argocd_webhook" {
+# More specific rules to disable authentication for the webhook endpoints
+# (the worker below validates the requests instead)
+resource "cloudflare_zero_trust_access_application" "webhook" {
+  for_each     = var.webhooks
   zone_id      = data.cloudflare_zones.main.result[0].id
-  name         = "ArgoCD Webhook"
+  name         = "GitHub webhook for ${each.key}"
   type         = "self_hosted"
-  domain       = "argocd.${var.domain}/api/webhook"
+  domain       = "${each.key}.${var.domain}${each.value.path}"
   allowed_idps = [cloudflare_zero_trust_access_identity_provider.github.id]
   policies = [{
     id          = cloudflare_zero_trust_access_policy.everyone.id
@@ -149,17 +151,14 @@ resource "cloudflare_zero_trust_access_application" "argocd_webhook" {
   }]
 }
 
-# More specific rule to disable authentication for argocd applicationset webhook
-resource "cloudflare_zero_trust_access_application" "argocd_applicationset_webhook" {
-  zone_id      = data.cloudflare_zones.main.result[0].id
-  name         = "ArgoCD ApplicationSet Webhook"
-  type         = "self_hosted"
-  domain       = "argocd-applicationset.${var.domain}/api/webhook"
-  allowed_idps = [cloudflare_zero_trust_access_identity_provider.github.id]
-  policies = [{
-    id          = cloudflare_zero_trust_access_policy.everyone.id
-    prescedence = 0
-  }]
+moved {
+  from = cloudflare_zero_trust_access_application.argocd_webhook
+  to   = cloudflare_zero_trust_access_application.webhook["argocd"]
+}
+
+moved {
+  from = cloudflare_zero_trust_access_application.argocd_applicationset_webhook
+  to   = cloudflare_zero_trust_access_application.webhook["argocd-applicationset"]
 }
 
 resource "cloudflare_zero_trust_access_policy" "interactive" {
@@ -230,7 +229,7 @@ resource "random_password" "webook_secret" {
 
 # Use a cloudflare worker to intercept calls to the webhook
 # endpoints (publically accessible) and validate them before
-# passing onto ArgoCD
+# passing onto the app
 resource "cloudflare_workers_script" "github_webhook" {
   account_id  = var.account_id
   script_name = "github-webhook"
@@ -242,16 +241,21 @@ resource "cloudflare_workers_script" "github_webhook" {
   }]
 }
 
-resource "cloudflare_workers_route" "argocd_webhook" {
-  zone_id = data.cloudflare_zones.main.result[0].id
-  pattern = "argocd.${var.domain}/api/webhook"
-  script  = cloudflare_workers_script.github_webhook.script_name
+resource "cloudflare_workers_route" "webhook" {
+  for_each = var.webhooks
+  zone_id  = data.cloudflare_zones.main.result[0].id
+  pattern  = "${each.key}.${var.domain}${each.value.path}"
+  script   = cloudflare_workers_script.github_webhook.script_name
 }
 
-resource "cloudflare_workers_route" "argocd_applicationset_webhook" {
-  zone_id = data.cloudflare_zones.main.result[0].id
-  pattern = "argocd-applicationset.${var.domain}/api/webhook"
-  script  = cloudflare_workers_script.github_webhook.script_name
+moved {
+  from = cloudflare_workers_route.argocd_webhook
+  to   = cloudflare_workers_route.webhook["argocd"]
+}
+
+moved {
+  from = cloudflare_workers_route.argocd_applicationset_webhook
+  to   = cloudflare_workers_route.webhook["argocd-applicationset"]
 }
 
 # https://developers.cloudflare.com/rules/transform/managed-transforms/

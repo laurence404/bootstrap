@@ -34,3 +34,10 @@ variable "allowed_email_addresses" {
   description = "Email addresses allowed to access the Kubernetes apps"
   type        = list(string)
 }
+
+variable "webhooks" {
+  description = "GitHub webhook endpoints, keyed by the app's subdomain"
+  type = map(object({
+    path = string
+  }))
+}

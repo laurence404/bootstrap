@@ -105,6 +105,21 @@ image                      = "factory.talos.dev/installer-secureboot/376567988ad
 #   memory_mib = 8192
 #   disk_gb    = 40
 # }
+# (Optional) Send extra webhooks from the gitops repo to your apps (the ArgoCD ones are always created). The key is the app's subdomain, e.g. claude.yourdomain.com.
+# The path skips the Zero Trust login, but only requests signed by GitHub are let through. Events: https://docs.github.com/en/webhooks/webhook-events-and-payloads
+# github_webhooks = {
+#   claude = {
+#     path = "/api/webhook"
+#     events = [
+#       "issues",
+#       "issue_comment",
+#       "pull_request",
+#       "pull_request_review",
+#       "pull_request_review_comment",
+#       "pull_request_review_thread",
+#     ]
+#   }
+# }
 ```
 
 ## 6. Apply terraform below

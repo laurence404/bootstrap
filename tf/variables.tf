@@ -137,3 +137,33 @@ variable "github_owner" {
   type        = string
   default     = null
 }
+
+variable "github_webhooks" {
+  description = "Extra webhooks to send from the gitops repo to apps, keyed by the app's subdomain. The path bypasses the Zero Trust login; requests to it must have a valid GitHub signature instead. The ArgoCD webhooks are always created"
+  type = map(object({
+    path   = string
+    events = list(string)
+  }))
+  default = {}
+
+  validation {
+    condition     = alltrue([for subdomain in keys(var.github_webhooks) : can(regex("^[a-z0-9]([a-z0-9-]*[a-z0-9])?$", subdomain))])
+    error_message = "Each github_webhooks key must be a single lowercase subdomain label, e.g. \"claude\" for claude.<domain>."
+  }
+
+  validation {
+    condition     = length(setintersection(keys(var.github_webhooks), ["argocd", "argocd-applicationset"])) == 0
+    error_message = "The argocd and argocd-applicationset webhooks are built in and can't be set in github_webhooks."
+  }
+
+  # The path is exempt from login, so don't allow the whole app or wildcards
+  validation {
+    condition     = alltrue([for webhook in values(var.github_webhooks) : can(regex("^(/[A-Za-z0-9._~-]+)+$", webhook.path))])
+    error_message = "Each github_webhooks path must be a specific path such as /api/webhook, not / or a wildcard."
+  }
+
+  validation {
+    condition     = alltrue([for webhook in values(var.github_webhooks) : length(webhook.events) > 0])
+    error_message = "Each github_webhooks entry needs at least one event."
+  }
+}

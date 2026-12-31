@@ -30,3 +30,11 @@ variable "dockerhub_pat" {
   type        = string
   sensitive   = true
 }
+
+variable "webhooks" {
+  description = "GitHub webhook endpoints, keyed by the app's subdomain"
+  type = map(object({
+    path   = string
+    events = list(string)
+  }))
+}

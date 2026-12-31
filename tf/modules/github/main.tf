@@ -11,6 +11,7 @@ resource "github_repository" "gitops" {
   name        = var.repo_name
   description = "ArgoCD GitOps repository"
   visibility  = "private"
+  has_issues  = true
 
   template {
     owner                = "laurence404"
@@ -19,26 +20,26 @@ resource "github_repository" "gitops" {
   }
 }
 
-resource "github_repository_webhook" "argocd" {
+resource "github_repository_webhook" "webhook" {
+  for_each   = var.webhooks
   repository = github_repository.gitops.name
   configuration {
-    url          = "https://argocd.${var.domain}/api/webhook"
+    url          = "https://${each.key}.${var.domain}${each.value.path}"
     content_type = "json"
     secret       = var.webhook_secret
   }
   active = true
-  events = ["push"]
+  events = each.value.events
 }
 
-resource "github_repository_webhook" "argocd_applicationset" {
-  repository = github_repository.gitops.name
-  configuration {
-    url          = "https://argocd-applicationset.${var.domain}/api/webhook"
-    content_type = "json"
-    secret       = var.webhook_secret
-  }
-  active = true
-  events = ["push"]
+moved {
+  from = github_repository_webhook.argocd
+  to   = github_repository_webhook.webhook["argocd"]
+}
+
+moved {
+  from = github_repository_webhook.argocd_applicationset
+  to   = github_repository_webhook.webhook["argocd-applicationset"]
 }
 
 resource "github_dependabot_secret" "dockerhub_pat" {

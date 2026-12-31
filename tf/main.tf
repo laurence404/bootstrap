@@ -13,6 +13,18 @@ module "libvirt" {
 locals {
   local_ip = var.libvirt_vm == null ? var.local_ip : module.libvirt[0].ip
   disk     = var.libvirt_vm == null ? var.disk : "/dev/vda"
+
+  # Keyed by the app's subdomain
+  webhooks = merge(var.github_webhooks, {
+    argocd = {
+      path   = "/api/webhook"
+      events = ["push"]
+    }
+    argocd-applicationset = {
+      path   = "/api/webhook"
+      events = ["push"]
+    }
+  })
 }
 
 module "cloudflare" {
@@ -24,6 +36,7 @@ module "cloudflare" {
   github_oauth_client_secret = var.github_oauth_client_secret
   allowed_email_addresses    = var.allowed_email_addresses
   apex_redirect_url          = var.apex_redirect_url
+  webhooks                   = local.webhooks
 }
 
 module "github" {
@@ -32,6 +45,7 @@ module "github" {
   repo_name          = var.github_repo
   domain             = var.domain
   webhook_secret     = module.cloudflare.webhook_secret
+  webhooks           = local.webhooks
   dockerhub_username = var.dockerhub_username
   dockerhub_pat      = var.dockerhub_pat
 }
