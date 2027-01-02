@@ -118,6 +118,20 @@ variable "image" {
   default = "factory.talos.dev/metal-installer/376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba:v1.14.6"
 }
 
+variable "talos_api_access" {
+  description = "If set, let pods in these Kubernetes namespaces access the Talos API with any of these Talos roles"
+  type = object({
+    namespaces = list(string)
+    roles      = list(string)
+  })
+  default = null
+
+  validation {
+    condition     = var.talos_api_access == null ? true : length(var.talos_api_access.namespaces) > 0 && length(var.talos_api_access.roles) > 0
+    error_message = "talos_api_access needs at least one namespace and one role. Leave it unset to disable access."
+  }
+}
+
 variable "libvirt_vm" {
   description = "If set, create the Talos node as a libvirt VM and use the address it gets from libvirt's DHCP instead of local_ip"
   type = object({

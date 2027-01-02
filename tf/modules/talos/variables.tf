@@ -65,3 +65,12 @@ variable "image" {
   description = "Talos install image"
   type        = string
 }
+
+variable "talos_api_access" {
+  description = "Kubernetes namespaces allowed to access the Talos API, and the Talos roles they can use. Null disables access"
+  type = object({
+    namespaces = list(string)
+    roles      = list(string)
+  })
+  default = null
+}

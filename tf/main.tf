@@ -65,4 +65,5 @@ module "talos" {
   disk                          = local.disk
   disk_encryption               = var.disk_encryption
   image                         = var.image
+  talos_api_access              = var.talos_api_access
 }

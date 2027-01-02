@@ -69,6 +69,14 @@ resource "talos_machine_configuration_apply" "controlplane" {
       file("${path.module}/files/uservolumeconfig.yaml"),
     ],
     var.disk_encryption ? [file("${path.module}/files/systemdiskencryption.yaml")] : [],
+    var.talos_api_access == null ? [] : [
+      yamlencode({
+        apiVersion                  = "v1alpha1"
+        kind                        = "KubeTalosAPIAccessConfig"
+        allowedRoles                = var.talos_api_access.roles
+        allowedKubernetesNamespaces = var.talos_api_access.namespaces
+      }),
+    ],
   )
 }
 
